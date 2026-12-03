@@ -337,6 +337,9 @@ final class EPUBReflowableSpreadView: EPUBSpreadView {
         if locator.text.highlight != nil {
             return await scroll(toLocator: locator)
             // TODO: find the first fragment matching a tag ID (need a regex)
+        } else if locator.locations.otherLocations["cssSelector"] != nil, await scroll(toLocator: locator) {
+            // An element target, e.g. an EPUB CFI link (the JS resolves it without text).
+            return true
         } else if let id = locator.locations.fragments.first, !id.isEmpty {
             if await scroll(toTagID: id) {
                 return true

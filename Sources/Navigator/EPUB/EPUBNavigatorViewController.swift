@@ -18,12 +18,18 @@ import WebKit
     // MARK: - WebView Customization
 
     func navigator(_ navigator: EPUBNavigatorViewController, setupUserScripts userContentController: WKUserContentController)
+
+    /// Called when a tapped internal link targets no resource of the publication, e.g. an EPUB CFI
+    /// link `package.opf#epubcfi(...)`. `href` is relative to the publication base URL.
+    func navigator(_ navigator: EPUBNavigatorViewController, didTapOnUnresolvedInternalLink href: String)
 }
 
 public extension EPUBNavigatorDelegate {
     func navigator(_ navigator: EPUBNavigatorViewController, viewportDidChange viewport: EPUBNavigatorViewController.Viewport?) {}
 
     func navigator(_ navigator: EPUBNavigatorViewController, setupUserScripts userContentController: WKUserContentController) {}
+
+    func navigator(_ navigator: EPUBNavigatorViewController, didTapOnUnresolvedInternalLink href: String) {}
 }
 
 public typealias EPUBContentInsets = (top: CGFloat, bottom: CGFloat)
@@ -1439,6 +1445,7 @@ extension EPUBNavigatorViewController: EPUBSpreadViewDelegate {
             var link = publication.linkWithHREF(url)
         else {
             log(.warning, "Cannot find link with HREF: \(href)")
+            delegate?.navigator(self, didTapOnUnresolvedInternalLink: href)
             return
         }
         link.href = href
