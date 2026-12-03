@@ -334,16 +334,17 @@ final class EPUBReflowableSpreadView: EPUBSpreadView {
             }
         }
 
-        if locator.text.highlight != nil {
-            return await scroll(toLocator: locator)
-            // TODO: find the first fragment matching a tag ID (need a regex)
+        // Text, then element, then id, then progression: each falls back to the next, as on
+        // Android. The visible-text highlight of a saved location doesn't always match the DOM
+        // (it joins the pieces of a heading or a note with spaces), and stopping there left a
+        // restore, a reload or "back" on page 1 of the resource.
+        if locator.text.highlight != nil, await scroll(toLocator: locator) {
+            return true
         } else if locator.locations.otherLocations["cssSelector"] != nil, await scroll(toLocator: locator) {
             // An element target, e.g. an EPUB CFI link (the JS resolves it without text).
             return true
-        } else if let id = locator.locations.fragments.first, !id.isEmpty {
-            if await scroll(toTagID: id) {
-                return true
-            }
+        } else if let id = locator.locations.fragments.first, !id.isEmpty, await scroll(toTagID: id) {
+            return true
         }
         
         let progression = locator.locations.progression ?? 0

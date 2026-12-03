@@ -621,6 +621,7 @@ func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigatio
     }
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        log(.error, "WebContent process terminated, reloading spreads: \(spread)")
         delegate?.spreadViewDidTerminate()
     }
 }
