@@ -1092,7 +1092,8 @@ open class EPUBNavigatorViewController: InputObservableViewController,
         newOffset.x += offsetX
         newOffset.x = round(newOffset.x / offsetX) * offsetX
 
-        return !(0 ..< sv.contentSize.width ~= newOffset.x)
+        // Same test as EPUBReflowableSpreadView.go(to:): a sliver of overflow is not a page.
+        return !(newOffset.x >= 0 && newOffset.x + sv.bounds.width / 2 < sv.contentSize.width)
     }
 
     // MARK: - SelectableNavigator

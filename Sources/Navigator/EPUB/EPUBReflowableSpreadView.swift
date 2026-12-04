@@ -223,7 +223,10 @@ final class EPUBReflowableSpreadView: EPUBSpreadView {
         newOffset.x += offsetX
         let rounded = round(newOffset.x / offsetX) * offsetX
         newOffset.x = rounded
-        guard 0 ..< scrollView.contentSize.width ~= newOffset.x else {
+        // At least half a page must exist there: content a few points wider than
+        // its last page (e.g. an absolutely positioned title page overflowing by the
+        // page margin) is not one more page.
+        guard newOffset.x >= 0, newOffset.x + scrollView.bounds.width / 2 < scrollView.contentSize.width else {
             return false
         }
 
