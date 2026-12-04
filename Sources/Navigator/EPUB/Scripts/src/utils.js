@@ -271,7 +271,9 @@ function scrollToOffset(offset) {
 function snapOffset(offset) {
   const delta = isRTL() ? -1 : 1;
   const value = offset + delta;
-  return value - (value % viewportWidth);
+  // `viewportWidth` stays 0 until the ResizeObserver's first frame, which can come after
+  // `spreadLoaded`: `value % 0` is NaN and the scroll lands on page 1.
+  return value - (value % (viewportWidth || window.innerWidth));
 }
 
 function snapCurrentPosition() {
