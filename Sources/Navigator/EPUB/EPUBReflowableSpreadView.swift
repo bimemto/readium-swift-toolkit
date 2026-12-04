@@ -341,8 +341,16 @@ final class EPUBReflowableSpreadView: EPUBSpreadView {
         // Android. The visible-text highlight of a saved location doesn't always match the DOM
         // (it joins the pieces of a heading or a note with spaces), and stopping there left a
         // restore, a reload or "back" on page 1 of the resource.
+        // The text match is fuzzy (hypothesis `matchQuote` allows quote.length / 2 errors, no
+        // position hint): a saved visible-text quote that doesn't match the DOM exactly lands on
+        // the first similar text of the resource and still reports success. Trust it only near
+        // the saved progression; the cssSelector step re-runs the same match, so skip it too.
+        // ponytail: progression check only; pass a `hint` into matchQuote (needs `make scripts`) if it falls short.
         if locator.text.highlight != nil, await scroll(toLocator: locator) {
-            return true
+            guard let target = locator.locations.progression, await !landed(near: target) else {
+                return true
+            }
+            log(.warning, "Text match far from progression \(target), going by progression")
         } else if locator.locations.otherLocations["cssSelector"] != nil, await scroll(toLocator: locator) {
             // An element target, e.g. an EPUB CFI link (the JS resolves it without text).
             return true
@@ -352,6 +360,28 @@ final class EPUBReflowableSpreadView: EPUBSpreadView {
         
         let progression = locator.locations.progression ?? 0
         return await scroll(toProgression: progression)
+    }
+
+    /// Whether the current scroll position is within two pages (at least 5%) of `progression`.
+    private func landed(near progression: Double) async -> Bool {
+        let script = """
+        (function() {
+          var se = document.scrollingElement;
+          var scroll = \(viewModel.scroll && !viewModel.verticalText);
+          var size = scroll ? se.scrollHeight : se.scrollWidth;
+          if (!size) { return null; }
+          var at = scroll ? se.scrollTop : Math.abs(se.scrollLeft);
+          var page = scroll ? window.innerHeight : window.innerWidth;
+          return [at / size, page / size];
+        })();
+        """
+        guard
+            case let .success(value) = await evaluateScript(script),
+            let pair = value as? [Double], pair.count == 2
+        else {
+            return true
+        }
+        return abs(pair[0] - progression) <= max(2 * pair[1], 0.05)
     }
 
     /// Scrolls at given progression (from 0.0 to 1.0)
