@@ -234,6 +234,11 @@ final class OPFParser: Loggable {
     private func parseStringProperties(_ properties: [String]) -> [String: Any] {
         var contains: [String] = []
         var page: Properties.Page?
+        // GOG: an itemref's own `rendition:*` overrides, as the Kotlin toolkit keeps them (fixed-layout
+        // pages in a reflowable book and the other way round, per-page spreads and orientation).
+        var layout: String?
+        var spread: String?
+        var orientation: String?
 
         for property in properties {
             switch property {
@@ -257,6 +262,25 @@ final class OPFParser: Loggable {
                 page = .right
             case "page-spread-center", "rendition:page-spread-center":
                 page = .center
+            // Layout, spread and orientation (GOG)
+            case "rendition:layout-pre-paginated":
+                layout = "fixed"
+            case "rendition:layout-reflowable":
+                layout = "reflowable"
+            case "rendition:spread-none":
+                spread = "none"
+            case "rendition:spread-auto":
+                spread = "auto"
+            case "rendition:spread-landscape":
+                spread = "landscape"
+            case "rendition:spread-both", "rendition:spread-portrait":
+                spread = "both"
+            case "rendition:orientation-auto":
+                orientation = "auto"
+            case "rendition:orientation-landscape":
+                orientation = "landscape"
+            case "rendition:orientation-portrait":
+                orientation = "portrait"
             default:
                 continue
             }
@@ -269,6 +293,9 @@ final class OPFParser: Loggable {
         if let page = page {
             otherProperties["page"] = page.rawValue
         }
+        if let layout { otherProperties["layout"] = layout }
+        if let spread { otherProperties["spread"] = spread }
+        if let orientation { otherProperties["orientation"] = orientation }
 
         return otherProperties
     }

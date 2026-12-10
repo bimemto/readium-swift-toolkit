@@ -77,22 +77,28 @@ class OPFParserTests: XCTestCase {
         XCTAssertEqual(sut.readingOrder[0], link(id: "chapter01", href: "EPUB/chapter01.xhtml", rels: [.contents], properties: Properties([
             "contains": ["mathml"],
             "page": "right",
+            "layout": "fixed",
+            "orientation": "auto",
         ])))
         XCTAssertEqual(sut.readingOrder[1], link(id: "chapter02", href: "EPUB/chapter02.xhtml", properties: Properties([
             "contains": ["remote-resources"],
             "page": "left",
+            "layout": "reflowable",
+            "orientation": "landscape",
         ])))
         XCTAssertEqual(sut.readingOrder[2], link(id: "chapter03", href: "EPUB/chapter03.xhtml", properties: Properties([
             "contains": ["js", "svg"],
             "page": "center",
+            "orientation": "portrait",
         ])))
         XCTAssertEqual(sut.readingOrder[3], link(id: "chapter04", href: "EPUB/chapter04.xhtml", properties: Properties([
             "contains": ["onix", "xmp"],
+            "spread": "auto",
         ])))
-        XCTAssertEqual(sut.readingOrder[4], link(id: "chapter05", href: "EPUB/chapter05.xhtml", properties: Properties()))
-        XCTAssertEqual(sut.readingOrder[5], link(id: "chapter06", href: "EPUB/chapter06.xhtml", properties: Properties()))
-        XCTAssertEqual(sut.readingOrder[6], link(id: "chapter07", href: "EPUB/chapter07.xhtml", properties: Properties()))
-        XCTAssertEqual(sut.readingOrder[7], link(id: "chapter08", href: "EPUB/chapter08.xhtml", properties: Properties()))
+        XCTAssertEqual(sut.readingOrder[4], link(id: "chapter05", href: "EPUB/chapter05.xhtml", properties: Properties(["spread": "both"])))
+        XCTAssertEqual(sut.readingOrder[5], link(id: "chapter06", href: "EPUB/chapter06.xhtml", properties: Properties(["spread": "landscape"])))
+        XCTAssertEqual(sut.readingOrder[6], link(id: "chapter07", href: "EPUB/chapter07.xhtml", properties: Properties(["spread": "none"])))
+        XCTAssertEqual(sut.readingOrder[7], link(id: "chapter08", href: "EPUB/chapter08.xhtml", properties: Properties(["spread": "both"])))
     }
 
     func testParseEPUB2Cover() throws {
